@@ -1,6 +1,7 @@
 import os
 import pytest
-from tools.document import binary_document_to_markdown
+from pathlib import Path
+from tools.document import binary_document_to_markdown, document_path_to_markdown
 
 
 class TestBinaryDocumentToMarkdown:
@@ -47,3 +48,27 @@ class TestBinaryDocumentToMarkdown:
         assert len(result) > 0
         # Check for typical markdown formatting - this will depend on your actual test file
         assert "#" in result or "-" in result or "*" in result
+
+
+class TestDocumentPathToMarkdown:
+    FIXTURES_DIR = Path(__file__).parent / "fixtures"
+    DOCX_FIXTURE = FIXTURES_DIR / "mcp_docs.docx"
+    PDF_FIXTURE = FIXTURES_DIR / "mcp_docs.pdf"
+
+    def test_converts_docx(self):
+        result = document_path_to_markdown(self.DOCX_FIXTURE)
+        assert isinstance(result, str)
+        assert len(result) > 0
+
+    def test_converts_pdf(self):
+        result = document_path_to_markdown(self.PDF_FIXTURE)
+        assert isinstance(result, str)
+        assert len(result) > 0
+
+    def test_raises_on_missing_file(self):
+        with pytest.raises(FileNotFoundError):
+            document_path_to_markdown(Path("nonexistent.pdf"))
+
+    def test_raises_on_unsupported_extension(self):
+        with pytest.raises(ValueError, match="Unsupported file type"):
+            document_path_to_markdown(Path("report.txt"))
